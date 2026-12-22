@@ -103,7 +103,7 @@ program
     await runAnalyze(opts.output, opts.verbose ?? false);
   });
 
-function collectHeader(value: string, previous: string[]): string[] {
+function collect(value: string, previous: string[]): string[] {
   return [...previous, value];
 }
 
@@ -236,7 +236,7 @@ modelCmd
     "Persist the API key, encrypted and bound to this machine. " +
       "Off by default — keys are normally read from the environment each run.",
   )
-  .option("--header <name:value>", "Extra request header (repeatable)", collectHeader, [])
+  .option("--header <name:value>", "Extra request header (repeatable)", collect, [])
   .option("--no-tool-choice", "Endpoint ignores tool_choice — coerce JSON output instead")
   .option("--max-completion-tokens", "Endpoint expects max_completion_tokens, not max_tokens")
   .option("--no-temperature", "Endpoint rejects the temperature parameter")
@@ -323,6 +323,64 @@ configCmd
     // the confirmation.
     const yes = Boolean(opts.yes ?? cmd.optsWithGlobals().yes);
     await runConfigRevoke(keyId, { yes });
+  });
+
+// `synapse system`: describe a system and send the description to Synapse.
+const systemCmd = program
+  .command("system")
+  .description("Describe one of your systems so Synapse can link it to the others (metadata only, no code)");
+
+function systemFlags(cmd: Command): Command {
+  return cmd
+    .option("--name <name>", "System name")
+    .option("--description <text>", "What the system does")
+    .option("--auth <type>", "How callers authenticate: none | api_key | bearer | basic | oauth2 | other")
+    .option("--capability <name:description>", "Something it can do; the description is optional (repeatable)", collect, [])
+    .option(
+      "--connection <system:kind>",
+      "Related system, by name or id (repeatable). kind: depends_on (default) | feeds | syncs_with | shares_data",
+      collect,
+      [],
+    )
+    .option("--system-version <version>", "Version in use (repeatable)", collect, [])
+    .option("--source <text>", "Where it lives, e.g. a repository link")
+    .option("--owner-org <name>", "Organisation that must own it; a push with another organisation's key is refused")
+    .option("--file <path>", "Metadata file (default: synapse.system.json)");
+}
+
+systemFlags(systemCmd.command("create").description("Create synapse.system.json (asks when --name is omitted)")).action(
+  async (opts) => {
+    const { runSystemCreate } = await import("./commands/system.js");
+    await runSystemCreate(opts);
+  },
+);
+
+systemFlags(
+  systemCmd
+    .command("edit")
+    .description('Change synapse.system.json. A repeatable flag replaces its whole list; "" empties a field'),
+).action(async (opts) => {
+  const { runSystemEdit } = await import("./commands/system.js");
+  await runSystemEdit(opts);
+});
+
+systemCmd
+  .command("show")
+  .description("Show the metadata and which of its connections have a match")
+  .option("--file <path>", "Metadata file (default: synapse.system.json)")
+  .action(async (opts) => {
+    const { runSystemShow } = await import("./commands/system.js");
+    await runSystemShow({ file: opts.file });
+  });
+
+systemCmd
+  .command("push")
+  .description("Send the metadata to Synapse: creates the system, or updates the one sent before")
+  .option("--file <path>", "Metadata file (default: synapse.system.json)")
+  .option("--system-id <id>", "Update this system or MCP server (for CI, where the id of the last push is not saved)")
+  .action(async (opts) => {
+    const { runSystemPush } = await import("./commands/system.js");
+    await runSystemPush({ file: opts.file, systemId: opts.systemId });
   });
 
 program

@@ -120,6 +120,43 @@ The legacy **v1 engine** has been removed; v2 is the only engine.
 - `-o/--output`, `--no-validate`, `--no-docs` and `-g/--generate` were v1-only. Passing one now stops with a message and exits non-zero (earlier versions ignored them on v2 builds). v2 names its own output file (see the table above).
 - `synapse analyze` is unchanged. It still scans Python code, writes `.synapse/project_schema.txt` and `statistics.json` (shown by `synapse info`), and reports indexed lines. `synapse build` doesn't need it first.
 
+## Describe your systems
+
+Not every system has an API to build tools from. `synapse system` lets you describe one (what it does, how callers authenticate, what it is connected to) so Synapse can place it among your organisation's other systems.
+
+```bash
+synapse system create           # asks a few questions, writes synapse.system.json
+synapse system push             # sends it to Synapse
+```
+
+`synapse.system.json` is meant to be committed. Edit it by hand or with `synapse system edit`:
+
+```json
+{
+  "name": "Billing",
+  "description": "Creates and stores customer invoices",
+  "capabilities": [{ "name": "create invoice", "description": "Bills a customer" }],
+  "auth_type": "oauth2",
+  "source": "https://github.com/acme/billing",
+  "versions": ["2.4.0"],
+  "connections": [{ "system": "Ledger", "kind": "feeds" }]
+}
+```
+
+- **Only `name` is required.** `auth_type` is `none`, `api_key`, `bearer`, `basic`, `oauth2` or `other`. `owner_org` is optional: the push is refused when the API key belongs to another organisation.
+- **Connections** name another system, by its name or id, with a `kind`: `depends_on` (the default), `feeds`, `syncs_with` or `shares_data`. The names must match exactly, apart from upper and lower case. A system that isn't there yet is fine: it is linked when it is added.
+- **No secrets.** The CLI refuses text that looks like a key, token or password, and so does the backend. Say which kind of authentication a system uses, never the credential.
+- **It adds no tools.** A system that is only described is known to agents but can't be called. If you push the metadata under the name of an MCP server you built from the same project, the server keeps its tools and gains the description. A described system counts towards your MCP server limit.
+- **Pushing again updates the same system.** Its id is kept in `.synapse/config.json`. To rename a system use `synapse system edit --name`, so the id moves along.
+
+In CI there is no terminal and `.synapse/` is usually not committed, so pass the id printed by the first push:
+
+```bash
+SYNAPSE_API_KEY=… synapse system push --system-id <id>
+```
+
+`create` and `edit` take everything as flags too, for example `synapse system create --name Billing --capability "create invoice: bills a customer" --connection Ledger:feeds`.
+
 ## Run locally with your own model
 
 Skip the hosted Synapse service entirely — codegen runs in-process using **your** inference provider. No quota and no signup required. Your code never goes to Synapse; the parts the model needs go to the provider you choose (see [What leaves your machine](#what-leaves-your-machine)).
@@ -435,6 +472,9 @@ Use `--global` to apply any of this to `~/.synapse` instead of the current proje
 | `synapse config set-key [<key>] [--global]` | Check a Synapse API key with the backend, then save it encrypted. Prompts when `<key>` is omitted. `--key <k>` and `--update` are aliases. |
 | `synapse config keys` | List the active API keys on your account. |
 | `synapse config revoke <id> [--yes]` | Revoke an API key on your account. |
+| `synapse system create \| edit [--name <name>] [--description <text>] [--auth <type>] [--capability <name:description>] [--connection <system:kind>] [--system-version <v>] [--source <text>] [--owner-org <name>] [--file <path>]` | Write or change `synapse.system.json`. Asks when run without flags in a terminal. Sends nothing. |
+| `synapse system show [--file <path>]` | Show the metadata, and which connections have a match. |
+| `synapse system push [--system-id <id>] [--file <path>]` | Send the metadata to Synapse (see [Describe your systems](#describe-your-systems)). Creates the system, or updates the one sent before. |
 | `synapse model` | Show the inference provider local builds use. |
 | `synapse model list` | List supported providers and their default models. |
 | `synapse model set <provider> [--model <id>] [--base-url <url>] [--save-key <k>] [--global]` | Switch provider for local builds. |
@@ -491,6 +531,7 @@ With the v2 engine:
 | Hosted Auto + `--smart-names` | Synapse backend | The above, plus the **source code** of each selected handler (up to 3,000 characters each) and up to 6,000 characters of your README / `docs/` files. |
 | Hosted Custom | Synapse backend | The extracted manifest: module and function names, signatures, docstrings (trimmed), file paths and line numbers, and route metadata, plus your workflow description. Function bodies are not sent by the CLI. |
 | `--local` | Your chosen model provider | Custom mode and `--smart-names` send the same kind of content as the hosted rows above. Auto mode without `--smart-names` calls no model. Nothing goes to Synapse except telemetry. |
+| `synapse system push` | Synapse API | The contents of `synapse.system.json`, nothing else: name, description, capabilities, authentication type, owner organisation, source, versions and connections. Saved to your account and analysed by Synapse to link your systems, which includes sending it to the AI models Synapse uses. Text that looks like a secret is refused before sending. No code. |
 | Telemetry (all modes) | Synapse API | Event name, mode, counts, model name, token counts and timings, the CLI version, the build's session id, and keyed hashes (HMAC-SHA256 with a random salt kept in `~/.synapse/telemetry-salt`, never sent) of your working directory path and your machine/user, plus a SHA-256 hash of each prompt for `--local` model calls. Hosted events are tied to your API key. No code, no prompts. Turn off with `SYNAPSE_TELEMETRY=0`. |
 | Quota (hosted builds and `synapse analyze`) | Synapse API | A quota check before the build, and the number of newly indexed lines, both authenticated with your API key. Sent even with `SYNAPSE_TELEMETRY=0`, because the free-tier limit is enforced from it; with telemetry off the line count goes alone (event name, line count, mode), with no hashes, installation id or CLI version. Not sent for `--local` builds. |
 

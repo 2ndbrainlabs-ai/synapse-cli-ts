@@ -15,9 +15,15 @@
 // All of these already exist on ui-backend, so a rebuild that reuses the
 // server (SYN-285) works against any deployed backend.
 //
+// Used by `synapse system` (a backend without them answers 404 "Not Found"):
+//   POST /systems      → create a system from its metadata
+//   GET  /systems/{id} → its metadata and which connections have a match
+//   PUT  /systems/{id} → replace its metadata
+//
 // Auth: Bearer API key (same key resolved by config/manager.resolveApiKey).
 
 import { getApiUrl, resolveApiKey } from "../config/manager.js";
+import type { SystemMetadata } from "../system/metadata.js";
 
 export interface UiHeader {
   key: string;
@@ -203,4 +209,37 @@ export async function deleteEndpoints(opts: {
 }): Promise<void> {
   if (opts.endpointIds.length === 0) return;
   await post("/endpoints/batch-delete", { endpoint_ids: opts.endpointIds }, opts.workingDir);
+}
+
+/** A system as the /systems routes return it. */
+export interface UiSystem {
+  id: string;
+  org_id: string | null;
+  name: string;
+  /** False: described by metadata only, there is nothing an agent can call. */
+  callable: boolean;
+  connections: Array<{ system: string; kind: string; matched: boolean; system_id: string | null }>;
+}
+
+export async function createSystem(opts: {
+  system: SystemMetadata;
+  workingDir?: string;
+}): Promise<{ system: UiSystem }> {
+  return post("/systems", opts.system, opts.workingDir);
+}
+
+export async function getSystem(opts: {
+  systemId: string;
+  workingDir?: string;
+}): Promise<{ system: UiSystem }> {
+  return request("GET", `/systems/${encodeURIComponent(opts.systemId)}`, undefined, opts.workingDir);
+}
+
+/** Replaces the metadata. A system without a description keeps the one it has. */
+export async function updateSystem(opts: {
+  systemId: string;
+  system: SystemMetadata;
+  workingDir?: string;
+}): Promise<{ system: UiSystem }> {
+  return request("PUT", `/systems/${encodeURIComponent(opts.systemId)}`, opts.system, opts.workingDir);
 }
