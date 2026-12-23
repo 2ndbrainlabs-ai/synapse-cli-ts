@@ -173,11 +173,15 @@ function printSystem(s: SystemMetadata): void {
   kvGrid(rows);
 }
 
-/** Which declared connections have a system to link to, as the backend sees it now. */
+/**
+ * Which declared connections have a system to link to, as the backend sees it
+ * now. It only matches systems you can see, and may leave out connections
+ * someone else declared.
+ */
 function printConnections(system: UiSystem): void {
   for (const c of system.connections) {
     if (c.matched) stepOk(`${c.system} (${c.kind})`, "found, will be linked");
-    else stepInfo(`${c.system} (${c.kind})`, "no single system with this name or id yet; linked when it is added");
+    else stepInfo(`${c.system} (${c.kind})`, "no single system you can see has this name or id; linked once there is one");
   }
 }
 

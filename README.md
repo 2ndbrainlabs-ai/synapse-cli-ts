@@ -144,7 +144,7 @@ synapse system push             # sends it to Synapse
 ```
 
 - **Only `name` is required.** `auth_type` is `none`, `api_key`, `bearer`, `basic`, `oauth2` or `other`. `owner_org` is optional: the push is refused when the API key belongs to another organisation.
-- **Connections** name another system, by its name or id, with a `kind`: `depends_on` (the default), `feeds`, `syncs_with` or `shares_data`. The names must match exactly, apart from upper and lower case. A system that isn't there yet is fine: it is linked when it is added.
+- **Connections** name another system, by its name or id, with a `kind`: `depends_on` (the default), `feeds`, `syncs_with` or `shares_data`. The names must match exactly, apart from upper and lower case. A connection is made only to a system you can see. One that isn't there yet is fine: it is linked once you can see exactly one system with that name.
 - **No secrets.** The CLI refuses text that looks like a key, token or password, and so does the backend. Say which kind of authentication a system uses, never the credential.
 - **It adds no tools.** A system that is only described is known to agents but can't be called. If you push the metadata under the name of an MCP server you built from the same project, the server keeps its tools and gains the description. A described system counts towards your MCP server limit.
 - **Pushing again updates the same system.** Its id is kept in `.synapse/config.json`. To rename a system use `synapse system edit --name`, so the id moves along.
@@ -473,7 +473,7 @@ Use `--global` to apply any of this to `~/.synapse` instead of the current proje
 | `synapse config keys` | List the active API keys on your account. |
 | `synapse config revoke <id> [--yes]` | Revoke an API key on your account. |
 | `synapse system create \| edit [--name <name>] [--description <text>] [--auth <type>] [--capability <name:description>] [--connection <system:kind>] [--system-version <v>] [--source <text>] [--owner-org <name>] [--file <path>]` | Write or change `synapse.system.json`. Asks when run without flags in a terminal. Sends nothing. |
-| `synapse system show [--file <path>]` | Show the metadata, and which connections have a match. |
+| `synapse system show [--file <path>]` | Show the metadata, and which connections have a match among the systems you can see. |
 | `synapse system push [--system-id <id>] [--file <path>]` | Send the metadata to Synapse (see [Describe your systems](#describe-your-systems)). Creates the system, or updates the one sent before. |
 | `synapse model` | Show the inference provider local builds use. |
 | `synapse model list` | List supported providers and their default models. |
