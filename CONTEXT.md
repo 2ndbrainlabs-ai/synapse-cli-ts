@@ -10,6 +10,9 @@ The words this repo uses for its domain. Use these terms in code, tests, issues 
 | **CLI** | This repo: the `synapse` binary, published as `@2ndbrainlabs-ai/synapse-cli`. | |
 | **MCP server** | What a build produces: a set of MCP tools, either served by the hosted runner (hosted Auto) or written to the user's project as a Python file. | app, project |
 | **Tool** | One MCP tool in a generated server. | function (that's source code) |
+| **System** | One of the user's own systems as Synapse knows it: an MCP server with tools, or one that is only described and can't be called. |
+| **System metadata** | What a user declares about a system in `synapse.system.json` and sends with `synapse system push`. Never holds a secret. |
+| **Connection** | A declared link from one system to another, by name or id, with a kind (`feeds`, `depends_on`, `syncs_with`, `shares_data`). |
 | **Console** | The Synapse web app where users create API keys and see their servers. Not in this repo. | dashboard |
 | **Backend** | The hosted Synapse service the CLI talks to over gRPC (builds) and REST (quota, telemetry, keys). Not in this repo. | server (ambiguous with MCP server) |
 
