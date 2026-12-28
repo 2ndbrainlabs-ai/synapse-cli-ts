@@ -67,6 +67,11 @@
     "typescript": "^5.5.0",
     "vitest": "^4.1.12"
   },
+  "overrides": {
+    "tsup": {
+      "esbuild": "^0.28.1"
+    }
+  },
   "keywords": [
     "mcp",
     "model-context-protocol",
