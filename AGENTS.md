@@ -44,6 +44,7 @@ src/backend/             In-process codegen pipeline for --local (classify, shap
 src/providers/           LLM adapters for --local (Anthropic, OpenAI-compatible, Bedrock, Vertex)
 src/grpc/                Hosted client (gRPC), client factory, REST telemetry and quota
 src/config/              Config resolution, paths, LLM config, encrypted key storage
+src/system/              System metadata file (synapse.system.json): schema and secret check
 src/session/             Append-only build session ledger (--resume, synapse logs)
 src/ui/                  Theme, prompts, boxes, spinners: all terminal output goes through here
 src/utils/               Small helpers (hashing, env, version checks)

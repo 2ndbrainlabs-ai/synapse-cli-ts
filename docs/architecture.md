@@ -19,6 +19,7 @@ How the CLI is put together. Terms are defined in [CONTEXT.md](../CONTEXT.md); w
 | `analyze` | `src/commands/analyze.ts` (Python scan for `info` stats and indexed-lines reporting) |
 | `config`, `config set-key / keys / revoke` | `src/commands/config.ts` |
 | `model`, `model list / set / reset` | `src/commands/model.ts` |
+| `system create / edit / show / push` | `src/commands/system.ts`, with the file schema and the secret check in `src/system/`. HTTP to the backend's `/systems` routes; the id is shared with Auto builds through `src/backend/server-sync.ts` |
 | `info`, `logs`, `update`, `uninstall` | `src/commands/<name>.ts` |
 
 ## Build engines
