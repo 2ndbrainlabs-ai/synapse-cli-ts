@@ -29,6 +29,10 @@ Only the latest published release of `@2ndbrainlabs-ai/synapse-cli` on npm recei
 | Latest release  | Yes       |
 | Older releases  | No        |
 
+## Dependency audit
+
+CI runs `npm audit --audit-level=high` on every change. Findings that can't be fixed yet, and dependency overrides, are recorded in [docs/AUDIT-EXCEPTIONS.md](docs/AUDIT-EXCEPTIONS.md).
+
 ## Scope
 
 This policy covers the `@2ndbrainlabs-ai/synapse-cli` npm package and its source in this repository. Generated MCP server files are user-owned and out of scope — audit them before running.
